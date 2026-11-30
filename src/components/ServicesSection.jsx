@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const SERVICES = [
   {
@@ -33,9 +37,9 @@ const SERVICES = [
   },
 ];
 
-function ServiceItem({ service, isOpen, onToggle }) {
+function ServiceItem({ service, isOpen, onToggle, innerRef }) {
   return (
-    <div className="text-left">
+    <div ref={innerRef} className="text-left service-item">
       <button
         type="button"
         onClick={() => onToggle(service.id)}
@@ -53,7 +57,7 @@ function ServiceItem({ service, isOpen, onToggle }) {
         {/* Thin underline that extends on hover / remains extended when open */}
         <span className="relative block w-full h-px mt-3.5 bg-white/15 overflow-hidden" aria-hidden="true">
           <span
-            className={`absolute inset-y-0 left-0 w-full bg-white origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`service-underline absolute inset-y-0 left-0 w-full bg-white origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
@@ -78,6 +82,9 @@ function ServiceItem({ service, isOpen, onToggle }) {
 
 export default function ServicesSection() {
   const [openIds, setOpenIds] = useState([]);
+  const sectionRef = useRef(null);
+  const leftColRef = useRef(null);
+  const rightColRef = useRef(null);
 
   const toggleService = (id) => {
     setOpenIds((prev) =>
@@ -85,11 +92,58 @@ export default function ServicesSection() {
     );
   };
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Left column items slide in from the left
+      gsap.from(leftColRef.current.querySelectorAll('.service-item'), {
+        x: -40,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'power3.out',
+        stagger: 0.12,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 78%',
+          once: true,
+        },
+      });
+
+      // Right column items slide in from the right
+      gsap.from(rightColRef.current.querySelectorAll('.service-item'), {
+        x: 40,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'power3.out',
+        stagger: 0.12,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 78%',
+          once: true,
+        },
+      });
+
+      // Underlines animate width 0 to 100% on scroll into view
+      gsap.from(sectionRef.current.querySelectorAll('.service-underline'), {
+        scaleX: 0,
+        duration: 0.7,
+        ease: 'power2.out',
+        stagger: 0.1,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 70%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   const leftColumn = SERVICES.slice(0, 3);
   const rightColumn = SERVICES.slice(3, 6);
 
   return (
-    <section id="services" className="w-full pt-28 md:pt-36">
+    <section ref={sectionRef} id="services" className="w-full pt-28 md:pt-36">
       <div className="max-w-6xl mx-auto px-2 sm:px-6">
         {/* Header */}
         <div className="text-center mb-16 md:mb-20">
@@ -103,7 +157,7 @@ export default function ServicesSection() {
 
         {/* Two-column asymmetric list (second column vertically offset on desktop) */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-y-10 md:gap-x-16 lg:gap-x-24 items-start">
-          <div className="flex flex-col gap-10 md:gap-12">
+          <div ref={leftColRef} className="flex flex-col gap-10 md:gap-12">
             {leftColumn.map((s) => (
               <ServiceItem
                 key={s.id}
@@ -114,7 +168,7 @@ export default function ServicesSection() {
             ))}
           </div>
 
-          <div className="flex flex-col gap-10 md:gap-12 md:mt-16">
+          <div ref={rightColRef} className="flex flex-col gap-10 md:gap-12 md:mt-16">
             {rightColumn.map((s) => (
               <ServiceItem
                 key={s.id}

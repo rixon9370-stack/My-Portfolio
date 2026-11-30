@@ -1,13 +1,38 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function CtaSection() {
+  const sectionRef = useRef(null);
+  const btnRef = useRef(null);
   const text = "START A PROJECT";
   let charCounter = 0;
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      gsap.from(btnRef.current, {
+        opacity: 0,
+        scale: 0.9,
+        duration: 0.7,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="w-full pt-20 pb-16 md:pt-32 md:pb-24 flex items-center justify-center text-center px-4">
+    <section ref={sectionRef} className="w-full pt-20 pb-16 md:pt-32 md:pb-24 flex items-center justify-center text-center px-4">
       <Link
+        ref={btnRef}
         to="/contact"
         className="cta-rolling-btn group"
         aria-label="START A PROJECT"

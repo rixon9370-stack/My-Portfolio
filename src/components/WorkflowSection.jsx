@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const STEPS = [
   {
@@ -55,8 +59,109 @@ const COL_CLASSES = [
 ];
 
 export default function WorkflowSection() {
+  const sectionRef = useRef(null);
+  const desktopRef = useRef(null);
+  const timelineLineRef = useRef(null);
+  const dotRefs = useRef([]);
+  const stepRefs = useRef([]);
+  const mobileRef = useRef(null);
+  const mobileLineRef = useRef(null);
+  const toolsRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // ===== Desktop horizontal timeline (lg+) =====
+      const mm = gsap.matchMedia();
+
+      mm.add('(min-width: 1024px)', () => {
+        // Set initial states
+        gsap.set(timelineLineRef.current, { scaleX: 0, transformOrigin: 'left center' });
+        gsap.set(dotRefs.current, { scale: 0 });
+        gsap.set(stepRefs.current, { opacity: 0, y: 20 });
+
+        // Master scroll-scrubbed timeline
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: desktopRef.current,
+            start: 'top 70%',
+            end: 'bottom 40%',
+            scrub: 1,
+          },
+        });
+
+        // Line draws from left to right
+        tl.to(timelineLineRef.current, {
+          scaleX: 1,
+          duration: 1,
+          ease: 'none',
+        });
+
+        // Each dot pops and text fades in as line reaches that position
+        dotRefs.current.forEach((dot, i) => {
+          const position = (i + 0.5) / STEPS.length; // proportional position
+          tl.to(
+            dot,
+            { scale: 1, duration: 0.08, ease: 'back.out(2)' },
+            position
+          );
+          tl.to(
+            stepRefs.current[i],
+            { opacity: 1, y: 0, duration: 0.12, ease: 'power2.out' },
+            position
+          );
+        });
+      });
+
+      // ===== Mobile vertical timeline (<lg) =====
+      mm.add('(max-width: 1023px)', () => {
+        // Animate vertical line
+        gsap.from(mobileLineRef.current, {
+          scaleY: 0,
+          transformOrigin: 'top center',
+          duration: 0.8,
+          ease: 'power2.out',
+          scrollTrigger: {
+            trigger: mobileRef.current,
+            start: 'top 80%',
+            once: true,
+          },
+        });
+
+        // Stagger mobile steps
+        gsap.from(mobileRef.current.querySelectorAll('.mobile-step'), {
+          x: -30,
+          opacity: 0,
+          duration: 0.5,
+          ease: 'power3.out',
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: mobileRef.current,
+            start: 'top 78%',
+            once: true,
+          },
+        });
+      });
+
+      // ===== Tools I Use stagger-fade =====
+      gsap.from(toolsRef.current.querySelectorAll('.tool-item'), {
+        opacity: 0,
+        y: 15,
+        duration: 0.5,
+        ease: 'power3.out',
+        stagger: 0.06,
+        scrollTrigger: {
+          trigger: toolsRef.current,
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="workflow" className="w-full pt-28 md:pt-36">
+    <section ref={sectionRef} id="workflow" className="w-full pt-28 md:pt-36">
       <div className="max-w-7xl mx-auto px-2 sm:px-6">
         {/* Header - Consistent with site display style */}
         <div className="text-center mb-16 md:mb-20">
@@ -69,10 +174,11 @@ export default function WorkflowSection() {
         </div>
 
         {/* Desktop: Horizontal connected timeline with staggered top/bottom steps (lg+) */}
-        <div className="hidden lg:block mb-24">
+        <div ref={desktopRef} className="hidden lg:block mb-24">
           <div className="grid grid-cols-6 items-stretch">
             {/* Continuous horizontal hairline through Row 2 */}
             <div
+              ref={timelineLineRef}
               className="col-start-1 col-end-7 row-start-2 self-center h-px w-full bg-white/20 pointer-events-none"
               aria-hidden="true"
             />
@@ -90,6 +196,7 @@ export default function WorkflowSection() {
                 <React.Fragment key={s.num}>
                   {/* Dot sitting directly on the center timeline track */}
                   <div
+                    ref={(el) => (dotRefs.current[idx] = el)}
                     className={`${colClass} row-start-2 self-center justify-self-center relative z-10 flex items-center justify-center py-2.5`}
                     aria-hidden="true"
                   >
@@ -98,6 +205,7 @@ export default function WorkflowSection() {
 
                   {/* Step content placed alternating above (Row 1) or below (Row 3) */}
                   <div
+                    ref={(el) => (stepRefs.current[idx] = el)}
                     className={`${colClass} ${
                       isAbove ? 'row-start-1 self-end' : 'row-start-3 self-start'
                     } flex flex-col items-center text-center ${spreadClass}`}
@@ -127,16 +235,17 @@ export default function WorkflowSection() {
         </div>
 
         {/* Mobile & Tablet: Vertical connected timeline (< lg) */}
-        <div className="lg:hidden relative max-w-xl mx-auto mb-20 pl-8 sm:pl-10">
+        <div ref={mobileRef} className="lg:hidden relative max-w-xl mx-auto mb-20 pl-8 sm:pl-10">
           {/* Continuous vertical hairline */}
           <div
+            ref={mobileLineRef}
             className="absolute left-[7px] top-2 bottom-2 w-px bg-white/20 pointer-events-none"
             aria-hidden="true"
           />
 
           <div className="flex flex-col gap-10">
             {STEPS.map((s) => (
-              <div key={s.num} className="relative text-left">
+              <div key={s.num} className="relative text-left mobile-step">
                 {/* Small dot sitting on the vertical line */}
                 <span
                   className="absolute -left-[29.5px] sm:-left-[37.5px] top-2 w-2.5 h-2.5 rounded-full bg-white ring-4 ring-[#0a0a0c]"
@@ -158,7 +267,7 @@ export default function WorkflowSection() {
         </div>
 
         {/* Tools I Use — plain large typographic stream separated by diagonal slashes */}
-        <div className="text-center pt-8">
+        <div ref={toolsRef} className="text-center pt-8">
           <span className="block font-body text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-white/55 mb-8">
             Tools I Use
           </span>
@@ -166,7 +275,7 @@ export default function WorkflowSection() {
             {TOOLS.map((tool, idx) => (
               <span
                 key={tool}
-                className="inline-flex items-center gap-x-4 sm:gap-x-6 whitespace-nowrap"
+                className="tool-item inline-flex items-center gap-x-4 sm:gap-x-6 whitespace-nowrap"
               >
                 <span className="font-display text-[clamp(1.6rem,3.2vw,2.75rem)] font-bold uppercase tracking-tight text-white/85 hover:text-white transition-colors duration-200">
                   {tool}

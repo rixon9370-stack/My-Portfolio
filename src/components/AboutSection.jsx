@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const STATS = [
   { value: 'Wayanad, Kerala, India', label: 'Location' },
@@ -10,19 +14,77 @@ const STATS = [
 ];
 
 export default function AboutSection() {
+  const sectionRef = useRef(null);
+  const headlineRef = useRef(null);
+  const subtitleRef = useRef(null);
+  const paragraphsRef = useRef(null);
+  const linksRef = useRef(null);
+  const statsRef = useRef(null);
+
   const scrollToProjects = (e) => {
     e.preventDefault();
     const el = document.getElementById('projects');
     if (el) el.scrollIntoView({ behavior: 'smooth' });
   };
 
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 80%',
+          once: true,
+        },
+      });
+
+      // Tag + Headline fade in + slight upward slide
+      tl.from(headlineRef.current.children, {
+        y: 30,
+        opacity: 0,
+        duration: 0.6,
+        ease: 'power3.out',
+        stagger: 0.12,
+      });
+
+      // Subtitle
+      tl.from(
+        subtitleRef.current,
+        { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out' },
+        '-=0.3'
+      );
+
+      // Paragraph text stagger
+      tl.from(
+        paragraphsRef.current.children,
+        { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12 },
+        '-=0.2'
+      );
+
+      // Links
+      tl.from(
+        linksRef.current.children,
+        { y: 15, opacity: 0, duration: 0.4, ease: 'power3.out', stagger: 0.1 },
+        '-=0.15'
+      );
+
+      // Stats stagger-reveal
+      tl.from(
+        statsRef.current.children,
+        { y: 25, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.1 },
+        '-=0.15'
+      );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="w-full pt-28 md:pt-36" aria-label="About Rixon Sunny">
+    <section ref={sectionRef} id="about" className="w-full pt-28 md:pt-36" aria-label="About Rixon Sunny">
       <div className="max-w-6xl mx-auto px-2 sm:px-6">
         {/* Two-column editorial split on desktop, stacked on mobile */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-start text-left">
           {/* Left column: Tag, Headline & Subtitle */}
-          <div className="md:col-span-6">
+          <div ref={headlineRef} className="md:col-span-6">
             <span className="inline-block font-body text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-white/55 mb-5">
               About
             </span>
@@ -31,14 +93,14 @@ export default function AboutSection() {
               I MAKE AI VIDEOS THAT SELL.
             </h2>
 
-            <p className="font-body text-base sm:text-lg md:text-xl font-normal text-white/75 leading-relaxed max-w-md">
+            <p ref={subtitleRef} className="font-body text-base sm:text-lg md:text-xl font-normal text-white/75 leading-relaxed max-w-md">
               Cinematic commercial and brand videos, produced with AI.
             </p>
           </div>
 
           {/* Right column: Bio paragraphs & editorial typographic links */}
           <div className="md:col-span-6 md:pt-9">
-            <div className="flex flex-col gap-5 text-base sm:text-lg font-normal text-white/80 leading-relaxed text-left">
+            <div ref={paragraphsRef} className="flex flex-col gap-5 text-base sm:text-lg font-normal text-white/80 leading-relaxed text-left">
               <p>
                 I'm Rixon Sunny, a freelance AI video producer based in Wayanad, Kerala. I create advertising for brands in India and international markets, delivering high-quality visuals with the speed and flexibility of AI production.
               </p>
@@ -51,7 +113,7 @@ export default function AboutSection() {
             </div>
 
             {/* Editorial typographic links (no boxed buttons) */}
-            <div className="flex flex-wrap items-center gap-8 mt-10">
+            <div ref={linksRef} className="flex flex-wrap items-center gap-8 mt-10">
               <a
                 href="#projects"
                 onClick={scrollToProjects}
@@ -83,7 +145,7 @@ export default function AboutSection() {
         </div>
 
         {/* Unbroken horizontal stats row separated by thin vertical hairlines */}
-        <div className="mt-16 md:mt-24 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 md:gap-x-0 md:gap-y-0 md:divide-x md:divide-white/15">
+        <div ref={statsRef} className="mt-16 md:mt-24 grid grid-cols-2 md:grid-cols-4 gap-x-6 gap-y-8 md:gap-x-0 md:gap-y-0 md:divide-x md:divide-white/15">
           {STATS.map((stat) => (
             <div
               key={stat.label}

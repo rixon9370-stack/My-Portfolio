@@ -1,4 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const BRANDS = [
   { name: 'LuLu Mall', logo: '/assets/brands/lulu-mall.png' },
@@ -10,15 +14,38 @@ const BRANDS = [
 ];
 
 export default function BrandsGrid() {
+  const sectionRef = useRef(null);
+  const gridRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Fade/scale in each logo card with stagger
+      gsap.from(gridRef.current.children, {
+        scale: 0.85,
+        opacity: 0,
+        duration: 0.5,
+        ease: 'power3.out',
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 82%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section className="w-full mt-24 md:mt-32" aria-label="Brands I've created for">
+    <section ref={sectionRef} className="w-full mt-24 md:mt-32" aria-label="Brands I've created for">
       <span className="block font-body text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-white/55 mb-6 text-center px-4">
         Brands I've created for
       </span>
 
       {/* Static evenly spaced row with hairline rules above and below */}
       <div className="w-full border-y border-white/15 py-8 sm:py-10 select-none">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 items-center justify-items-center">
+        <div ref={gridRef} className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 items-center justify-items-center">
           {BRANDS.map((b) => (
             <div
               key={b.name}
