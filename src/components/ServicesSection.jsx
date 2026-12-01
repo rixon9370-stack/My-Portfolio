@@ -37,9 +37,9 @@ const SERVICES = [
   },
 ];
 
-function ServiceItem({ service, isOpen, onToggle, innerRef }) {
+function ServiceItem({ service, isOpen, onToggle }) {
   return (
-    <div ref={innerRef} className="text-left service-item">
+    <div className="text-left service-item">
       <button
         type="button"
         onClick={() => onToggle(service.id)}
@@ -54,10 +54,13 @@ function ServiceItem({ service, isOpen, onToggle, innerRef }) {
           {service.title}
         </h3>
 
-        {/* Thin underline that extends on hover / remains extended when open */}
-        <span className="relative block w-full h-px mt-3.5 bg-white/15 overflow-hidden" aria-hidden="true">
+        {/* Thin underline draws in on scroll; brighter hover bar extends on hover/open */}
+        <span
+          className="service-underline-track relative block w-full h-px mt-3.5 bg-white/30 origin-left overflow-hidden"
+          aria-hidden="true"
+        >
           <span
-            className={`service-underline absolute inset-y-0 left-0 w-full bg-white origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            className={`absolute inset-y-0 left-0 w-full bg-white origin-left transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
               isOpen ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100'
             }`}
           />
@@ -122,18 +125,22 @@ export default function ServicesSection() {
         },
       });
 
-      // Underlines animate width 0 to 100% on scroll into view
-      gsap.from(sectionRef.current.querySelectorAll('.service-underline'), {
-        scaleX: 0,
-        duration: 0.7,
-        ease: 'power2.out',
-        stagger: 0.1,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 70%',
-          once: true,
-        },
-      });
+      // Underlines draw in from width 0 to 100% on scroll into view
+      gsap.fromTo(
+        sectionRef.current.querySelectorAll('.service-underline-track'),
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          duration: 0.65,
+          ease: 'power2.out',
+          stagger: 0.1,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 75%',
+            once: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();

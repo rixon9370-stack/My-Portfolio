@@ -19,7 +19,7 @@ export default function HomePage() {
         <Ticker />
         <ProjectsSection />
         {/* Content below sticky panels must sit above them with higher z-index */}
-        <div className="bg-[#0a0a0c] relative z-20">
+        <div className="bg-[#0a0a0c] relative z-20 overflow-x-clip">
           <div className="px-4 sm:px-6 md:px-8">
             <AboutSection />
           </div>

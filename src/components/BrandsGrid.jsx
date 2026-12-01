@@ -15,23 +15,29 @@ const BRANDS = [
 
 export default function BrandsGrid() {
   const sectionRef = useRef(null);
-  const gridRef = useRef(null);
 
   useEffect(() => {
+    const cards = sectionRef.current?.querySelectorAll('.brand-card-anim');
+    if (!cards || !cards.length) return;
+
     const ctx = gsap.context(() => {
-      // Fade/scale in each logo card with stagger
-      gsap.from(gridRef.current.children, {
-        scale: 0.85,
-        opacity: 0,
-        duration: 0.5,
-        ease: 'power3.out',
-        stagger: 0.08,
-        scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 82%',
-          once: true,
-        },
-      });
+      gsap.fromTo(
+        cards,
+        { scale: 0.85, opacity: 0 },
+        {
+          scale: 1,
+          opacity: 1,
+          duration: 0.45,
+          ease: 'power3.out',
+          stagger: 0.07,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: 'top 85%',
+            once: true,
+          },
+        }
+      );
     }, sectionRef);
 
     return () => ctx.revert();
@@ -45,19 +51,23 @@ export default function BrandsGrid() {
 
       {/* Static evenly spaced row with hairline rules above and below */}
       <div className="w-full border-y border-white/15 py-8 sm:py-10 select-none">
-        <div ref={gridRef} className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 items-center justify-items-center">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 sm:gap-5 items-center justify-items-center">
           {BRANDS.map((b) => (
             <div
               key={b.name}
-              style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
-              className="flex items-center justify-center w-full max-w-[148px] sm:max-w-[156px] h-[66px] sm:h-[72px] px-2.5 py-1.5 rounded-[10px] transition-all duration-200 hover:scale-[1.03] hover:!bg-white shadow-sm"
+              className="brand-card-anim w-full max-w-[148px] sm:max-w-[156px]"
             >
-              <img
-                src={b.logo}
-                alt={b.name}
-                loading="lazy"
-                className="max-h-[58px] sm:max-h-[64px] max-w-[94%] w-auto h-auto object-contain block mx-auto select-none"
-              />
+              <div
+                style={{ backgroundColor: 'rgba(255, 255, 255, 0.92)' }}
+                className="flex items-center justify-center w-full h-[66px] sm:h-[72px] px-2.5 py-1.5 rounded-[10px] transition-[transform,background-color] duration-200 hover:scale-[1.03] hover:!bg-white shadow-sm"
+              >
+                <img
+                  src={b.logo}
+                  alt={b.name}
+                  loading="lazy"
+                  className="max-h-[58px] sm:max-h-[64px] max-w-[94%] w-auto h-auto object-contain block mx-auto select-none"
+                />
+              </div>
             </div>
           ))}
         </div>

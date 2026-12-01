@@ -15,6 +15,7 @@ const STATS = [
 
 export default function AboutSection() {
   const sectionRef = useRef(null);
+  const tagRef = useRef(null);
   const headlineRef = useRef(null);
   const subtitleRef = useRef(null);
   const paragraphsRef = useRef(null);
@@ -29,50 +30,63 @@ export default function AboutSection() {
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({
+      // Left column: Tag, Headline (y: 30 -> 0, opacity: 0 -> 1) & Subtitle
+      gsap.from([tagRef.current, headlineRef.current, subtitleRef.current], {
+        y: 30,
+        opacity: 0,
+        duration: 0.55,
+        ease: 'power3.out',
+        stagger: 0.08,
         scrollTrigger: {
-          trigger: sectionRef.current,
-          start: 'top 80%',
+          trigger: headlineRef.current,
+          start: 'top 84%',
           once: true,
         },
       });
 
-      // Tag + Headline fade in + slight upward slide
-      tl.from(headlineRef.current.children, {
-        y: 30,
-        opacity: 0,
-        duration: 0.6,
-        ease: 'power3.out',
-        stagger: 0.12,
+      // Right column: Stagger paragraph text afterward, then editorial links
+      const rightTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: paragraphsRef.current,
+          start: 'top 85%',
+          once: true,
+        },
       });
 
-      // Subtitle
-      tl.from(
-        subtitleRef.current,
-        { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out' },
-        '-=0.3'
-      );
+      rightTl
+        .from(paragraphsRef.current.children, {
+          y: 22,
+          opacity: 0,
+          duration: 0.45,
+          ease: 'power3.out',
+          stagger: 0.08,
+          delay: 0.12,
+        })
+        .from(
+          linksRef.current.children,
+          {
+            y: 16,
+            opacity: 0,
+            duration: 0.4,
+            ease: 'power3.out',
+            stagger: 0.06,
+          },
+          '-=0.2'
+        );
 
-      // Paragraph text stagger
-      tl.from(
-        paragraphsRef.current.children,
-        { y: 20, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.12 },
-        '-=0.2'
-      );
-
-      // Links
-      tl.from(
-        linksRef.current.children,
-        { y: 15, opacity: 0, duration: 0.4, ease: 'power3.out', stagger: 0.1 },
-        '-=0.15'
-      );
-
-      // Stats stagger-reveal
-      tl.from(
-        statsRef.current.children,
-        { y: 25, opacity: 0, duration: 0.5, ease: 'power3.out', stagger: 0.1 },
-        '-=0.15'
-      );
+      // Stats stagger-reveal one after another as the row enters view
+      gsap.from(statsRef.current.children, {
+        y: 24,
+        opacity: 0,
+        duration: 0.45,
+        ease: 'power3.out',
+        stagger: 0.08,
+        scrollTrigger: {
+          trigger: statsRef.current,
+          start: 'top 88%',
+          once: true,
+        },
+      });
     }, sectionRef);
 
     return () => ctx.revert();
@@ -84,12 +98,18 @@ export default function AboutSection() {
         {/* Two-column editorial split on desktop, stacked on mobile */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16 items-start text-left">
           {/* Left column: Tag, Headline & Subtitle */}
-          <div ref={headlineRef} className="md:col-span-6">
-            <span className="inline-block font-body text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-white/55 mb-5">
+          <div className="md:col-span-6">
+            <span
+              ref={tagRef}
+              className="inline-block font-body text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-white/55 mb-5"
+            >
               About
             </span>
 
-            <h2 className="font-display text-[clamp(2.8rem,5.5vw,5.2rem)] font-bold leading-[0.94] uppercase text-white tracking-tight mb-6">
+            <h2
+              ref={headlineRef}
+              className="font-display text-[clamp(2.8rem,5.5vw,5.2rem)] font-bold leading-[0.94] uppercase text-white tracking-tight mb-6"
+            >
               I MAKE AI VIDEOS THAT SELL.
             </h2>
 

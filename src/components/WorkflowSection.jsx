@@ -69,9 +69,10 @@ export default function WorkflowSection() {
   const toolsRef = useRef(null);
 
   useEffect(() => {
+    let mm;
     const ctx = gsap.context(() => {
       // ===== Desktop horizontal timeline (lg+) =====
-      const mm = gsap.matchMedia();
+      mm = gsap.matchMedia();
 
       mm.add('(min-width: 1024px)', () => {
         // Set initial states
@@ -114,31 +115,37 @@ export default function WorkflowSection() {
 
       // ===== Mobile vertical timeline (<lg) =====
       mm.add('(max-width: 1023px)', () => {
-        // Animate vertical line
-        gsap.from(mobileLineRef.current, {
-          scaleY: 0,
-          transformOrigin: 'top center',
-          duration: 0.8,
-          ease: 'power2.out',
-          scrollTrigger: {
-            trigger: mobileRef.current,
-            start: 'top 80%',
-            once: true,
-          },
-        });
+        // Scrubbed vertical line draws down with scroll
+        gsap.fromTo(
+          mobileLineRef.current,
+          { scaleY: 0 },
+          {
+            scaleY: 1,
+            transformOrigin: 'top center',
+            ease: 'none',
+            scrollTrigger: {
+              trigger: mobileRef.current,
+              start: 'top 75%',
+              end: 'bottom 55%',
+              scrub: 1,
+            },
+          }
+        );
 
-        // Stagger mobile steps
-        gsap.from(mobileRef.current.querySelectorAll('.mobile-step'), {
-          x: -30,
-          opacity: 0,
-          duration: 0.5,
-          ease: 'power3.out',
-          stagger: 0.1,
-          scrollTrigger: {
-            trigger: mobileRef.current,
-            start: 'top 78%',
-            once: true,
-          },
+        // Reveal each mobile step cleanly as it enters the viewport
+        const mobileSteps = mobileRef.current.querySelectorAll('.mobile-step');
+        mobileSteps.forEach((step) => {
+          gsap.from(step, {
+            x: -20,
+            opacity: 0,
+            duration: 0.45,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: step,
+              start: 'top 86%',
+              once: true,
+            },
+          });
         });
       });
 
@@ -157,7 +164,10 @@ export default function WorkflowSection() {
       });
     }, sectionRef);
 
-    return () => ctx.revert();
+    return () => {
+      mm?.revert();
+      ctx.revert();
+    };
   }, []);
 
   return (
